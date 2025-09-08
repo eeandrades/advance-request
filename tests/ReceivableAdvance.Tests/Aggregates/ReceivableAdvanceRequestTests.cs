@@ -6,6 +6,8 @@ using Moq;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
 using Xunit;
 
+namespace ReceivableAdvance.Tests.Aggregates;
+
 public class ReceivableAdvanceRequestTests
 {
     private readonly Fixture _fixture = new();

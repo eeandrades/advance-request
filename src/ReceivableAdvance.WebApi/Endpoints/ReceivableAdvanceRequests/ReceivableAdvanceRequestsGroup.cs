@@ -1,6 +1,8 @@
 ﻿using Asp.Versioning.Builder;
 using ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests.CreateReceivableAdvanceRequests;
 using ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests.FinishReceivableAdvanceRequests;
+using ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests.GetReceivableAdvanceRequests;
+using ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests.ListReceivableAdvanceRequests;
 using ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests.SimulateReceivableAdvanceRequests;
 
 namespace ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests;
@@ -16,7 +18,8 @@ public static class ReceivableAdvanceRequestsGroup
             .MapCreateReceivableAdvanceRequestEndpoint()
             .MapFinishReceivableAdvanceRequestEndpoint()
             .MapSimulateReceivableAdvanceRequestEndpoint()
-            .MapListReceivableAdvanceRequestEndpoint();
+            .MapListReceivableAdvanceRequestEndpoint()
+            .MapGetReceivableAdvanceRequestEndpoint();
         return routes;
     }
 }

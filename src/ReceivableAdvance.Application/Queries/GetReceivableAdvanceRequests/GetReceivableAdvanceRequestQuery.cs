@@ -1,0 +1,3 @@
+﻿namespace ReceivableAdvance.Application.Queries.GetReceivableAdvanceRequests;
+
+public sealed record GetReceivableAdvanceRequestQuery(Guid ReceivableAdvanceRequestId);

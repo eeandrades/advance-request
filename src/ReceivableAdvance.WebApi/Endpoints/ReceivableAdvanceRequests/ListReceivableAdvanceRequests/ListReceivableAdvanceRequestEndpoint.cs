@@ -4,7 +4,7 @@ using ReceivableAdvance.Application.Queries.ListReceivableAdvanceRequests;
 using ReceivableAdvance.WebApi.Common;
 using ReceivableAdvance.WebApi.Common.Notifications;
 
-namespace ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests.CreateReceivableAdvanceRequests;
+namespace ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests.ListReceivableAdvanceRequests;
 
 public static class ListReceivableAdvanceRequestEndpoint
 {
