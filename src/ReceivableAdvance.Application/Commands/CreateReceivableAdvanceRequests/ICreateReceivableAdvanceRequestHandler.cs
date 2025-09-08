@@ -3,5 +3,5 @@
 namespace ReceivableAdvance.Application.Commands.CreateReceivableAdvanceRequests;
 public interface ICreateReceivableAdvanceRequestHandler
 {
-    Task<Result<CreateReceivableAdvanceRequestResult>> ExecuteAsync(CreateReceivableAdvanceRequestCommand command);
+    Task<NotificationResult<CreateReceivableAdvanceRequestResult>> ExecuteAsync(CreateReceivableAdvanceRequestCommand command);
 }

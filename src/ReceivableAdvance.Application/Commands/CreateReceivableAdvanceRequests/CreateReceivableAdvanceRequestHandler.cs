@@ -23,11 +23,11 @@ public sealed class CreateReceivableAdvanceRequestHandler(
     }
 
 
-    public async Task<Result<CreateReceivableAdvanceRequestResult>> ExecuteAsync(CreateReceivableAdvanceRequestCommand command)
+    public async Task<NotificationResult<CreateReceivableAdvanceRequestResult>> ExecuteAsync(CreateReceivableAdvanceRequestCommand command)
     {
         var validation = await ValidateAsync(command);
         if (validation.IsInvalid)
-            return Result<CreateReceivableAdvanceRequestResult>.Create(validation);
+            return NotificationResult<CreateReceivableAdvanceRequestResult>.Create(validation);
 
         var request = await ReceivableAdvanceRequest.CreatePending(
             command.CreatorId,
@@ -41,6 +41,6 @@ public sealed class CreateReceivableAdvanceRequestHandler(
             request.RequestDate,
             request.NetValue);
 
-        return Result<CreateReceivableAdvanceRequestResult>.Create(new ReceivableAdvanceRequestCreatedSuccess(), result);
+        return NotificationResult<CreateReceivableAdvanceRequestResult>.Create(new ReceivableAdvanceRequestCreatedSuccess(), result);
     }
 }

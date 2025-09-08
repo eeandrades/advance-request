@@ -3,5 +3,5 @@
 namespace ReceivableAdvance.Application.Commands.FinishReceivableAdvanceRequests;
 public interface IFinishReceivableAdvanceRequestHandler
 {
-    Task<Result<FinishReceivableAdvanceRequestResult>> ExecuteAsync(FinishReceivableAdvanceRequestCommand command);
+    Task<NotificationResult<FinishReceivableAdvanceRequestResult>> ExecuteAsync(FinishReceivableAdvanceRequestCommand command);
 }

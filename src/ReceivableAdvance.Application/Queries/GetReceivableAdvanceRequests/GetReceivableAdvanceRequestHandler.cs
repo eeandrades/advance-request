@@ -6,14 +6,14 @@ namespace ReceivableAdvance.Application.Queries.GetReceivableAdvanceRequests;
 public sealed class GetReceivableAdvanceRequestHandler(
     IReceivableAdvanceRequestRepository repository) : IGetReceivableAdvanceRequestHandler
 {
-    public async Task<Result<GetReceivableAdvanceRequestResult>> ExecuteAsync(GetReceivableAdvanceRequestQuery query)
+    public async Task<NotificationResult<GetReceivableAdvanceRequestResult>> ExecuteAsync(GetReceivableAdvanceRequestQuery query)
     {
 
         var r = await repository.GetByIdAsync(query.ReceivableAdvanceRequestId);
 
         if (r is null)
         {
-            return Result<GetReceivableAdvanceRequestResult>.Create(new ReceivableAdvanceRequestNotFound(query.ReceivableAdvanceRequestId));
+            return NotificationResult<GetReceivableAdvanceRequestResult>.Create(new ReceivableAdvanceRequestNotFound(query.ReceivableAdvanceRequestId));
         }
 
         var result = new GetReceivableAdvanceRequestResult(
@@ -26,6 +26,6 @@ public sealed class GetReceivableAdvanceRequestHandler(
             FinishDate: r.FinishDate
         );
 
-        return Result<GetReceivableAdvanceRequestResult>.Create(Notification.Success, result);
+        return NotificationResult<GetReceivableAdvanceRequestResult>.Create(Notification.Success, result);
     }
 }

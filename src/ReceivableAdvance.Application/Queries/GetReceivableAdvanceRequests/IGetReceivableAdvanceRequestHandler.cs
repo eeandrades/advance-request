@@ -3,5 +3,5 @@
 namespace ReceivableAdvance.Application.Queries.GetReceivableAdvanceRequests;
 public interface IGetReceivableAdvanceRequestHandler
 {
-    Task<Result<GetReceivableAdvanceRequestResult>> ExecuteAsync(GetReceivableAdvanceRequestQuery query);
+    Task<NotificationResult<GetReceivableAdvanceRequestResult>> ExecuteAsync(GetReceivableAdvanceRequestQuery query);
 }

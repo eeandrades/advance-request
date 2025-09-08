@@ -10,26 +10,26 @@ using System.Threading.Tasks;
 namespace ReceivableAdvance.Application.Commands.FinishReceivableAdvanceRequests;
 public sealed class FinishReceivableAdvanceRequestHandler(IReceivableAdvanceRequestRepository repository) : IFinishReceivableAdvanceRequestHandler
 {
-    public async Task<Result<FinishReceivableAdvanceRequestResult>> ExecuteAsync(FinishReceivableAdvanceRequestCommand command)
+    public async Task<NotificationResult<FinishReceivableAdvanceRequestResult>> ExecuteAsync(FinishReceivableAdvanceRequestCommand command)
     {
 
         var request = await repository.GetByIdAsync(command.RequestId);
 
         if (request is null)
         {
-            return Result<FinishReceivableAdvanceRequestResult>.Create(new ReceivableAdvanceRequestNotFound(command.RequestId));
+            return NotificationResult<FinishReceivableAdvanceRequestResult>.Create(new ReceivableAdvanceRequestNotFound(command.RequestId));
         }
 
         var finishNotification = command.Finish(request, DateTime.UtcNow);
 
         if (finishNotification.IsInvalid)
-            return Result<FinishReceivableAdvanceRequestResult>.Create(finishNotification);
+            return NotificationResult<FinishReceivableAdvanceRequestResult>.Create(finishNotification);
 
         await repository.UpdateAsync(request);
 
         var result = new FinishReceivableAdvanceRequestResult(request.Status, request.FinishDate!.Value);
 
-        return Result<FinishReceivableAdvanceRequestResult>.Create(finishNotification, result);
+        return NotificationResult<FinishReceivableAdvanceRequestResult>.Create(finishNotification, result);
     }
 }
 

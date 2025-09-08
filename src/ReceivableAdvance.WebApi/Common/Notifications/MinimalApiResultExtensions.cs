@@ -14,7 +14,7 @@ public static class MinimalApiResultExtensions
     };
 
 
-    public static IResult MapMinimalApiResult<TValue>(this Result<TValue> result, Func<TValue?, object?> getResponse)
+    public static IResult MapMinimalApiResult<TValue>(this NotificationResult<TValue> result, Func<TValue?, object?> getResponse)
     {
         var response = getResponse.Invoke(result.Value);
 

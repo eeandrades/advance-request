@@ -3,5 +3,5 @@
 namespace ReceivableAdvance.Application.Queries.ListReceivableAdvanceRequests;
 public interface IListReceivableAdvanceRequestHandler
 {
-    Task<Result<IEnumerable<ListReceivableAdvanceRequestResult>>> ExecuteAsync(ListReceivableAdvanceRequestQuery query);
+    Task<NotificationResult<IEnumerable<ListReceivableAdvanceRequestResult>>> ExecuteAsync(ListReceivableAdvanceRequestQuery query);
 }
