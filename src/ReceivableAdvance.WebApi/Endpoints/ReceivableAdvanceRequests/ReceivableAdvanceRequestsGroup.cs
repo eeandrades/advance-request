@@ -12,7 +12,7 @@ public static class ReceivableAdvanceRequestsGroup
     public static IEndpointRouteBuilder MapReceivableAdvanceRequestsGroup(this IEndpointRouteBuilder routes, ApiVersionSet versions)
     {
         routes.MapGroup("v{version:apiVersion}/receivable-advance-requests")
-            .WithTags("ReceivableAdvanceRequests")
+            .WithDescription("Manage receivable advance requests")
             .WithApiVersionSet(versions)
             .HasApiVersion(new(1, 0))
             .MapCreateReceivableAdvanceRequestEndpoint()

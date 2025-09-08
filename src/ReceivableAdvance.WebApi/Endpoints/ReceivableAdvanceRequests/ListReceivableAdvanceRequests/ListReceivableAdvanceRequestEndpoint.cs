@@ -38,6 +38,7 @@ public static class ListReceivableAdvanceRequestEndpoint
     {
         group
             .MapGet("", ExecuteAsync)
+            .WithDescription("List all receivable advance requests for a given creator")
             .Produces<Envelope>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status404NotFound)
             .WithOpenApi();

@@ -31,6 +31,7 @@ public static class FinishReceivableAdvanceRequestEndpoint
     {
         group
             .MapPatch("/{requestId}/approve", Aprove)
+            .WithDescription("Approve a receivable advance request")
             .Produces<Response>(StatusCodes.Status200OK)
             .Produces<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)
             .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
@@ -38,6 +39,7 @@ public static class FinishReceivableAdvanceRequestEndpoint
 
         group
             .MapPatch("/{requestId}/reject", Reject)
+            .WithDescription("Reject a receivable advance request")
             .Produces<Response>(StatusCodes.Status200OK)
             .Produces<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)
             .Produces<ProblemDetails>(StatusCodes.Status404NotFound)

@@ -38,6 +38,7 @@ public static class GetReceivableAdvanceRequestEndpoint
     {
         group
             .MapGet("/{requestId}", ExecuteAsync)
+            .WithDescription("Get a receivable advance request by Id")
             .Produces<Response>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status404NotFound)
             .WithOpenApi();

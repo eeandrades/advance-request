@@ -26,6 +26,7 @@ public static class SimulateReceivableAdvanceRequestEndpoint
     {
         group
             .MapPost("simulations", ExecuteAsync)
+            .WithDescription("Simulate a receivable advance request")
             .Produces<Response>(StatusCodes.Status200OK)
             .WithOpenApi();
         return group;

@@ -26,6 +26,7 @@ public static class CreateReceivableAdvanceRequestEndpoint
     {
         group
             .MapPost("", ExecuteAsync)
+            .WithDescription("Create a new receivable advance request")
             .Produces<Response>(StatusCodes.Status201Created)
             .WithOpenApi();
         return group;
