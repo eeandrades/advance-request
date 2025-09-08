@@ -20,6 +20,7 @@ public class ReceivableAdvanceRequestTests
         feePolicyMock
             .Setup(x => x.GetFeeFor(It.IsAny<ReceivableAdvanceFeePolicyArgs>()))
             .ReturnsAsync(fee);
+        var expectedNetValue = new Money(requestValue * (1M - fee));   
 
         // Act
         ReceivableAdvanceRequest request = await ReceivableAdvanceRequest.CreatePending(creatorId, requestValue, feePolicyMock.Object);
@@ -28,7 +29,7 @@ public class ReceivableAdvanceRequestTests
         request.CreatorId.Should().Be(creatorId);
         request.RequestValue.Should().Be(requestValue);
         request.Status.Should().Be(RequestStatus.Pending);
-        request.NetValue.Should().Be(requestValue * (1 - fee));
+        request.NetValue.Should().Be(expectedNetValue);
         request.FinishDate.Should().BeNull();
     }
 
