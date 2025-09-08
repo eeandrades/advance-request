@@ -3,11 +3,6 @@ using FluentAssertions;
 using Moq;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
 using ReceivableAdvance.Application.Queries.GetReceivableAdvanceRequests;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ReceivableAdvance.Tests.Application.Queries;
 
@@ -19,26 +14,26 @@ public class GetReceivableAdvanceRequestHandlerTests
     public async Task ExecuteAsync_ShouldReturnSuccessResult_WhenRequestExists()
     {
         // Arrange
-        var requestId = Guid.NewGuid();
-        var receivableAdvanceRequest = new ReceivableAdvanceRequest (
+        Guid requestId = Guid.NewGuid();
+        ReceivableAdvanceRequest receivableAdvanceRequest = new(
             id: requestId,
             creatorId: Guid.NewGuid(),
-            requestValue: new (1000),
-            netValue: new (950),
+            requestValue: new(1000),
+            netValue: new(950),
             requestDate: DateTime.UtcNow,
             status: RequestStatus.Approved,
             finishDate: DateTime.UtcNow.AddDays(1));
-            
 
-        var repositoryMock = new Mock<IReceivableAdvanceRequestRepository>();
+
+        Mock<IReceivableAdvanceRequestRepository> repositoryMock = new();
         repositoryMock.Setup(x => x.GetByIdAsync(requestId))
             .ReturnsAsync(receivableAdvanceRequest);
 
-        var handler = new GetReceivableAdvanceRequestHandler(repositoryMock.Object);
-        var query = new GetReceivableAdvanceRequestQuery(requestId);
+        GetReceivableAdvanceRequestHandler handler = new(repositoryMock.Object);
+        GetReceivableAdvanceRequestQuery query = new(requestId);
 
         // Act
-        var result = await handler.ExecuteAsync(query);
+        Common.Notifications.NotificationResult<GetReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(query);
 
         // Assert
         result.IsValid.Should().BeTrue();
@@ -55,16 +50,16 @@ public class GetReceivableAdvanceRequestHandlerTests
     public async Task ExecuteAsync_ShouldReturnNotFoundResult_WhenRequestDoesNotExist()
     {
         // Arrange
-        var requestId = Guid.NewGuid();
-        var repositoryMock = new Mock<IReceivableAdvanceRequestRepository>();
+        Guid requestId = Guid.NewGuid();
+        Mock<IReceivableAdvanceRequestRepository> repositoryMock = new();
         repositoryMock.Setup(x => x.GetByIdAsync(requestId))
             .ReturnsAsync((ReceivableAdvanceRequest?)null);
 
-        var handler = new GetReceivableAdvanceRequestHandler(repositoryMock.Object);
-        var query = new GetReceivableAdvanceRequestQuery(requestId);
+        GetReceivableAdvanceRequestHandler handler = new(repositoryMock.Object);
+        GetReceivableAdvanceRequestQuery query = new(requestId);
 
         // Act
-        var result = await handler.ExecuteAsync(query);
+        Common.Notifications.NotificationResult<GetReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(query);
 
         // Assert
         result.IsValid.Should().BeFalse();

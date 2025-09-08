@@ -3,10 +3,6 @@ using FluentAssertions;
 using Moq;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
 using ReceivableAdvance.Application.Queries.ListReceivableAdvanceRequests;
-using ReceivableAdvance.Common.Notifications;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Xunit;
 
 namespace ReceivableAdvance.Tests.Application.Queries;
 
@@ -25,16 +21,16 @@ public class ListReceivableAdvanceRequestHandlerTests
     public async Task ExecuteAsync_ReturnsSuccessResult_WhenRequestsExist()
     {
         // Arrange
-        var creatorId = Guid.NewGuid();
+        Guid creatorId = Guid.NewGuid();
         var requests = _fixture.CreateMany<ReceivableAdvanceRequest>().ToList();
         _repositoryMock
             .Setup(r => r.ListByCreatorIdAsync(creatorId))
             .ReturnsAsync(requests);
 
-        var query = new ListReceivableAdvanceRequestQuery(creatorId);
+        ListReceivableAdvanceRequestQuery query = new(creatorId);
 
         // Act
-        var result = await _handler.ExecuteAsync(query);
+        Common.Notifications.NotificationResult<IEnumerable<ListReceivableAdvanceRequestResult>> result = await _handler.ExecuteAsync(query);
 
         // Assert
         result.IsValid.Should().BeTrue();
@@ -46,18 +42,18 @@ public class ListReceivableAdvanceRequestHandlerTests
     public async Task ExecuteAsync_ReturnsNotFoundResult_WhenNoRequestsExist()
     {
         // Arrange
-        var creatorId = Guid.NewGuid();
+        Guid creatorId = Guid.NewGuid();
         _repositoryMock
             .Setup(r => r.ListByCreatorIdAsync(creatorId))
             .ReturnsAsync([]);
 
-        var query = new ListReceivableAdvanceRequestQuery(creatorId);
+        ListReceivableAdvanceRequestQuery query = new(creatorId);
 
         // Act
-        var result = await _handler.ExecuteAsync(query);
+        Common.Notifications.NotificationResult<IEnumerable<ListReceivableAdvanceRequestResult>> result = await _handler.ExecuteAsync(query);
 
         // Assert
-        result.IsValid .Should().BeFalse();
+        result.IsValid.Should().BeFalse();
         result.Notification.Should().BeOfType<ReceivableAdvanceRequestNotFound>();
         result.Notification.Should().BeOfType<ReceivableAdvanceRequestNotFound>();
     }

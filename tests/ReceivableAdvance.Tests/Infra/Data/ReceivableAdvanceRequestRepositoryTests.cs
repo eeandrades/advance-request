@@ -2,33 +2,30 @@ using AutoFixture;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
+using ReceivableAdvance.Infra.Data;
 using ReceivableAdvance.Infra.Data.ReceivableAdvanceRequests;
-using System;
-using System.Collections.Generic;
 using System.Data.Common;
-using System.Threading.Tasks;
-using Xunit;
 
-namespace ReceivableAdvance.Infra.Data.Tests.ReceivableAdvanceRequests;
+namespace ReceivableAdvance.Tests.Infra.Data;
 
 public class ReceivableAdvanceRequestRepositoryTests
 {
-    private Fixture _fixture = new();
+    private readonly Fixture _fixture = new();
     private DataContext CreateInMemoryContext()
     {
-        var connection = InMemoryDatabaseFactory.CreateAndInitialize();
-        ReceivableAdvance.Setup.DapperHandllers.SqlMapperHelper.MapTypesForSqlite();
+        DbConnection connection = InMemoryDatabaseFactory.CreateAndInitialize();
+        Setup.DapperHandllers.SqlMapperHelper.MapTypesForSqlite();
 
-        return new DataContext(connection, SqliteFactory.Instance, new DbConnectionStringBuilder());
+        return new DataContext(connection, SqliteFactory.Instance, []);
     }
 
     [Fact]
     public async Task InsertAndGetByIdAsync_ShouldReturnInsertedEntity()
     {
         // Arrange
-        var context = CreateInMemoryContext();
-        var repository = new ReceivableAdvanceRequestRepository(context);
-        var request = new ReceivableAdvanceRequest(
+        DataContext context = CreateInMemoryContext();
+        ReceivableAdvanceRequestRepository repository = new(context);
+        ReceivableAdvanceRequest request = new(
             Guid.NewGuid(),
             Guid.NewGuid(),
             1000m,
@@ -39,7 +36,7 @@ public class ReceivableAdvanceRequestRepositoryTests
 
         // Act
         await repository.InsertAsync(request);
-        var result = await repository.GetByIdAsync(request.Id);
+        ReceivableAdvanceRequest? result = await repository.GetByIdAsync(request.Id);
 
         // Assert
         result.Should().NotBeNull();
@@ -54,9 +51,9 @@ public class ReceivableAdvanceRequestRepositoryTests
     public async Task UpdateAsync_ShouldUpdateStatusAndFinishData_WhenApproveReques()
     {
         // Arrange
-        var context = CreateInMemoryContext();
-        var repository = new ReceivableAdvanceRequestRepository(context);
-        var request = new ReceivableAdvanceRequest(
+        DataContext context = CreateInMemoryContext();
+        ReceivableAdvanceRequestRepository repository = new(context);
+        ReceivableAdvanceRequest request = new(
             Guid.NewGuid(),
             Guid.NewGuid(),
             1000m,
@@ -71,7 +68,7 @@ public class ReceivableAdvanceRequestRepositoryTests
         request.Approve(DateTime.UtcNow);
         await repository.UpdateAsync(request);
 
-        var updated = await repository.GetByIdAsync(request.Id);
+        ReceivableAdvanceRequest? updated = await repository.GetByIdAsync(request.Id);
 
         // Assert
         updated.Should().NotBeNull();
@@ -83,22 +80,22 @@ public class ReceivableAdvanceRequestRepositoryTests
     public async Task ListByCreatorIdAsync_ShouldReturnRequestsForCreator()
     {
         // Arrange
-        var context = CreateInMemoryContext();
-        var repository = new ReceivableAdvanceRequestRepository(context);
-        var creatorId = Guid.NewGuid();
+        DataContext context = CreateInMemoryContext();
+        ReceivableAdvanceRequestRepository repository = new(context);
+        Guid creatorId = Guid.NewGuid();
 
-        var requests = _fixture
+        IEnumerable<ReceivableAdvanceRequest> requests = _fixture
             .Build<ReceivableAdvanceRequest>()
             .With(r => r.CreatorId, creatorId)
-            .CreateMany<ReceivableAdvanceRequest>();
+            .CreateMany();
 
-        foreach (var request in requests)
+        foreach (ReceivableAdvanceRequest? request in requests)
         {
             await repository.InsertAsync(request);
         }
 
         // Act
-        var list = await repository.ListByCreatorIdAsync(creatorId);
+        IEnumerable<ReceivableAdvanceRequest> list = await repository.ListByCreatorIdAsync(creatorId);
 
         // Assert
         list.Should().NotBeNull();

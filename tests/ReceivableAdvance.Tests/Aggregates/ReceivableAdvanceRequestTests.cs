@@ -1,10 +1,7 @@
-﻿using System;
-using System.Threading.Tasks;
-using AutoFixture;
+﻿using AutoFixture;
 using FluentAssertions;
 using Moq;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
-using Xunit;
 
 namespace ReceivableAdvance.Tests.Aggregates;
 
@@ -16,16 +13,16 @@ public class ReceivableAdvanceRequestTests
     public async Task CreatePending_ShouldSetStatusToPending_AndCalculateNetValue()
     {
         // Arrange
-        var creatorId = _fixture.Create<Guid>();
-        var requestValue = new Money(_fixture.Create<decimal>());
-        var fee = Percentage.FromPercent(1);
-        var feePolicyMock = new Mock<IReceivableAdvanceFeePolicy>();
+        Guid creatorId = _fixture.Create<Guid>();
+        Money requestValue = new(_fixture.Create<decimal>());
+        Percentage fee = Percentage.FromPercent(1);
+        Mock<IReceivableAdvanceFeePolicy> feePolicyMock = new();
         feePolicyMock
             .Setup(x => x.GetFeeFor(It.IsAny<ReceivableAdvanceFeePolicyArgs>()))
             .ReturnsAsync(fee);
 
         // Act
-        var request = await ReceivableAdvanceRequest.CreatePending(creatorId, requestValue, feePolicyMock.Object);
+        ReceivableAdvanceRequest request = await ReceivableAdvanceRequest.CreatePending(creatorId, requestValue, feePolicyMock.Object);
 
         // Assert
         request.CreatorId.Should().Be(creatorId);
@@ -39,8 +36,8 @@ public class ReceivableAdvanceRequestTests
     public void Approve_ShouldSetStatusToApproved_AndSetFinishDate()
     {
         // Arrange
-        var approveDate = _fixture.Create<DateTime>();
-        var request = new ReceivableAdvanceRequest(
+        DateTime approveDate = _fixture.Create<DateTime>();
+        ReceivableAdvanceRequest request = new(
             _fixture.Create<Guid>(),
             _fixture.Create<Guid>(),
             new Money(1000m),
@@ -50,7 +47,7 @@ public class ReceivableAdvanceRequestTests
             null);
 
         // Act
-        var notification = request.Approve(approveDate);
+        Common.Notifications.Notification notification = request.Approve(approveDate);
 
         // Assert
         request.Status.Should().Be(RequestStatus.Approved);
@@ -62,8 +59,8 @@ public class ReceivableAdvanceRequestTests
     public void Reject_ShouldSetStatusToRejected_AndSetFinishDate()
     {
         // Arrange
-        var rejectDate = _fixture.Create<DateTime>();
-        var request = new ReceivableAdvanceRequest(
+        DateTime rejectDate = _fixture.Create<DateTime>();
+        ReceivableAdvanceRequest request = new(
             _fixture.Create<Guid>(),
             _fixture.Create<Guid>(),
             new Money(1000m),
@@ -73,7 +70,7 @@ public class ReceivableAdvanceRequestTests
             null);
 
         // Act
-        var notification = request.Reject(rejectDate);
+        Common.Notifications.Notification notification = request.Reject(rejectDate);
 
         // Assert
         request.Status.Should().Be(RequestStatus.Rejected);
@@ -85,7 +82,7 @@ public class ReceivableAdvanceRequestTests
     public void Approve_ShouldReturnAlreadyFinishedNotification_IfNotPending()
     {
         // Arrange
-        var request = new ReceivableAdvanceRequest(
+        ReceivableAdvanceRequest request = new(
             _fixture.Create<Guid>(),
             _fixture.Create<Guid>(),
             new Money(1000m),
@@ -95,7 +92,7 @@ public class ReceivableAdvanceRequestTests
             _fixture.Create<DateTime>());
 
         // Act
-        var notification = request.Approve(_fixture.Create<DateTime>());
+        Common.Notifications.Notification notification = request.Approve(_fixture.Create<DateTime>());
 
         // Assert
         notification.Should().BeOfType<RequestAlreadyFinished>();
@@ -105,7 +102,7 @@ public class ReceivableAdvanceRequestTests
     public void Reject_ShouldReturnAlreadyFinishedNotification_IfNotPending()
     {
         // Arrange
-        var request = new ReceivableAdvanceRequest(
+        ReceivableAdvanceRequest request = new(
             _fixture.Create<Guid>(),
             _fixture.Create<Guid>(),
             new Money(1000m),
@@ -115,7 +112,7 @@ public class ReceivableAdvanceRequestTests
             _fixture.Create<DateTime>());
 
         // Act
-        var notification = request.Reject(_fixture.Create<DateTime>());
+        Common.Notifications.Notification notification = request.Reject(_fixture.Create<DateTime>());
 
         // Assert
         notification.Should().BeOfType<RequestAlreadyFinished>();

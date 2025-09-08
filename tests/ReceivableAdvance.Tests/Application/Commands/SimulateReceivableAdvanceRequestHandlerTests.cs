@@ -1,12 +1,9 @@
-using System;
-using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
-using ReceivableAdvance.Application.Commands.SimulateReceivableAdvanceRequests;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
-using Xunit;
- 
-namespace ReceivableAdvance.Tests.Application.Commands.SimulateReceivableAdvanceRequests;
+using ReceivableAdvance.Application.Commands.SimulateReceivableAdvanceRequests;
+
+namespace ReceivableAdvance.Tests.Application.Commands;
 
 public class SimulateReceivableAdvanceRequestHandlerTests
 {
@@ -14,40 +11,40 @@ public class SimulateReceivableAdvanceRequestHandlerTests
     public async Task ExecuteAsync_ShouldSimulateRequest_WhenCommandIsValid()
     {
         // Arrange
-        var feePolicyMock = new Mock<IReceivableAdvanceFeePolicy>();
+        Mock<IReceivableAdvanceFeePolicy> feePolicyMock = new();
         feePolicyMock.Setup(fp => fp.GetFeeFor(It.IsAny<ReceivableAdvanceFeePolicyArgs>()))
-                     .ReturnsAsync(0.1m); 
-        var handler = new SimulateReceivableAdvanceRequestHandler(feePolicyMock.Object);
-        var creatorId = Guid.NewGuid();
-        var amount = 1000m;
-        var command = new SimulateReceivableAdvanceRequestCommand(creatorId, amount);
+                     .ReturnsAsync(0.1m);
+        SimulateReceivableAdvanceRequestHandler handler = new(feePolicyMock.Object);
+        Guid creatorId = Guid.NewGuid();
+        decimal amount = 1000m;
+        SimulateReceivableAdvanceRequestCommand command = new(creatorId, amount);
 
         // Act
-        var result = await handler.ExecuteAsync(command);
+        Common.Notifications.NotificationResult<SimulateReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(command);
 
         // Assert
         result.Should().NotBeNull();
-        result.IsValid.Should().BeTrue();       
+        result.IsValid.Should().BeTrue();
     }
 
     [Fact]
     public async Task ExecuteAsync_ShouldReturnErrorNotification_WhenCommandIsInvalid()
     {
         // Arrange
-        var feePolicyMock = new Mock<IReceivableAdvanceFeePolicy>();
+        Mock<IReceivableAdvanceFeePolicy> feePolicyMock = new();
         feePolicyMock.Setup(fp => fp.GetFeeFor(It.IsAny<ReceivableAdvanceFeePolicyArgs>()))
                      .ReturnsAsync(0.2m);
-        var handler = new SimulateReceivableAdvanceRequestHandler(feePolicyMock.Object);
-        var creatorId = Guid.Empty; // Invalid Guid
-        var amount = -100m; // Invalid amount
-        var command = new SimulateReceivableAdvanceRequestCommand(creatorId, amount);
+        SimulateReceivableAdvanceRequestHandler handler = new(feePolicyMock.Object);
+        Guid creatorId = Guid.Empty; // Invalid Guid
+        decimal amount = -100m; // Invalid amount
+        SimulateReceivableAdvanceRequestCommand command = new(creatorId, amount);
 
         // Act
-        var result = await handler.ExecuteAsync(command);
+        Common.Notifications.NotificationResult<SimulateReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(command);
 
         // Assert
         result.Should().NotBeNull();
-        result.IsValid.Should().BeFalse();  
+        result.IsValid.Should().BeFalse();
         result.Notification.Should().BeOfType<InvalidRequestAmount>();
     }
 }

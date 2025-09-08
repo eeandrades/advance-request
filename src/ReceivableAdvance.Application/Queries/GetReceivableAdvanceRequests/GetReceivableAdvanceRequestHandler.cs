@@ -9,14 +9,14 @@ public sealed class GetReceivableAdvanceRequestHandler(
     public async Task<NotificationResult<GetReceivableAdvanceRequestResult>> ExecuteAsync(GetReceivableAdvanceRequestQuery query)
     {
 
-        var r = await repository.GetByIdAsync(query.ReceivableAdvanceRequestId);
+        ReceivableAdvanceRequest? r = await repository.GetByIdAsync(query.ReceivableAdvanceRequestId);
 
         if (r is null)
         {
             return NotificationResult<GetReceivableAdvanceRequestResult>.Create(new ReceivableAdvanceRequestNotFound(query.ReceivableAdvanceRequestId));
         }
 
-        var result = new GetReceivableAdvanceRequestResult(
+        GetReceivableAdvanceRequestResult result = new(
             ReceivableAdvanceRequestId: r.Id,
             CreatorId: r.CreatorId,
             RequestAmount: r.RequestValue.Amount,

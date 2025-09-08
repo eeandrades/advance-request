@@ -1,13 +1,9 @@
-using System;
-using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
-using ReceivableAdvance.Application.Commands.FinishReceivableAdvanceRequests;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
-using Xunit;
-using ReceivableAdvance.Common.Notifications;
+using ReceivableAdvance.Application.Commands.FinishReceivableAdvanceRequests;
 
-namespace ReceivableAdvance.Application.Tests.Commands.FinishReceivableAdvanceRequests;
+namespace ReceivableAdvance.Tests.Application.Commands;
 
 public class FinishReceivableAdvanceRequestHandlerTests
 {
@@ -15,16 +11,16 @@ public class FinishReceivableAdvanceRequestHandlerTests
     public async Task ExecuteAsync_ShouldApproveRequest_WhenRequestExists()
     {
         // Arrange
-        var repositoryMock = new Mock<IReceivableAdvanceRequestRepository>();
-        var requestId = Guid.NewGuid();
-        var creatorId = Guid.NewGuid();
-        var requestValue = new Money(1000m);
-        var netValue = new Money(950m);
-        var requestDate = DateTime.UtcNow;
-        var status = RequestStatus.Pending;
+        Mock<IReceivableAdvanceRequestRepository> repositoryMock = new();
+        Guid requestId = Guid.NewGuid();
+        Guid creatorId = Guid.NewGuid();
+        Money requestValue = new(1000m);
+        Money netValue = new(950m);
+        DateTime requestDate = DateTime.UtcNow;
+        RequestStatus status = RequestStatus.Pending;
         DateTime? finishDate = null;
 
-        var request = new ReceivableAdvanceRequest(
+        ReceivableAdvanceRequest request = new(
             requestId,
             creatorId,
             requestValue,
@@ -34,15 +30,15 @@ public class FinishReceivableAdvanceRequestHandlerTests
             finishDate
         );
 
-        var command = new ApproveReceivableAdvanceRequestCommand(requestId);
+        ApproveReceivableAdvanceRequestCommand command = new(requestId);
 
         repositoryMock.Setup(r => r.GetByIdAsync(command.RequestId))
             .ReturnsAsync(request);
 
-        var handler = new FinishReceivableAdvanceRequestHandler(repositoryMock.Object);
+        FinishReceivableAdvanceRequestHandler handler = new(repositoryMock.Object);
 
         // Act
-        var result = await handler.ExecuteAsync(command);
+        Common.Notifications.NotificationResult<FinishReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(command);
 
         // Assert
         result.IsValid.Should().BeTrue();
@@ -55,16 +51,16 @@ public class FinishReceivableAdvanceRequestHandlerTests
     public async Task ExecuteAsync_ShouldRejectRequest_WhenRequestExists()
     {
         // Arrange
-        var repositoryMock = new Mock<IReceivableAdvanceRequestRepository>();
-        var requestId = Guid.NewGuid();
-        var creatorId = Guid.NewGuid();
-        var requestValue = new Money(1000m);
-        var netValue = new Money(950m);
-        var requestDate = DateTime.UtcNow;
-        var status = RequestStatus.Pending;
+        Mock<IReceivableAdvanceRequestRepository> repositoryMock = new();
+        Guid requestId = Guid.NewGuid();
+        Guid creatorId = Guid.NewGuid();
+        Money requestValue = new(1000m);
+        Money netValue = new(950m);
+        DateTime requestDate = DateTime.UtcNow;
+        RequestStatus status = RequestStatus.Pending;
         DateTime? finishDate = null;
 
-        var request = new ReceivableAdvanceRequest(
+        ReceivableAdvanceRequest request = new(
             requestId,
             creatorId,
             requestValue,
@@ -74,15 +70,15 @@ public class FinishReceivableAdvanceRequestHandlerTests
             finishDate
         );
 
-        var command = new RejectReceivableAdvanceRequestCommand(requestId);
+        RejectReceivableAdvanceRequestCommand command = new(requestId);
 
         repositoryMock.Setup(r => r.GetByIdAsync(command.RequestId))
             .ReturnsAsync(request);
 
-        var handler = new FinishReceivableAdvanceRequestHandler(repositoryMock.Object);
+        FinishReceivableAdvanceRequestHandler handler = new(repositoryMock.Object);
 
         // Act
-        var result = await handler.ExecuteAsync(command);
+        Common.Notifications.NotificationResult<FinishReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(command);
 
         // Assert
         result.IsValid.Should().BeTrue();
@@ -95,20 +91,20 @@ public class FinishReceivableAdvanceRequestHandlerTests
     public async Task ExecuteAsync_ShouldReturnNotFound_WhenRequestDoesNotExist()
     {
         // Arrange
-        var repositoryMock = new Mock<IReceivableAdvanceRequestRepository>();
-        var requestId = Guid.NewGuid();
+        Mock<IReceivableAdvanceRequestRepository> repositoryMock = new();
+        Guid requestId = Guid.NewGuid();
 
-        var approveCommand = new ApproveReceivableAdvanceRequestCommand(requestId);
-        var rejectCommand = new RejectReceivableAdvanceRequestCommand(requestId);
+        ApproveReceivableAdvanceRequestCommand approveCommand = new(requestId);
+        RejectReceivableAdvanceRequestCommand rejectCommand = new(requestId);
 
         repositoryMock.Setup(r => r.GetByIdAsync(approveCommand.RequestId))
             .ReturnsAsync((ReceivableAdvanceRequest?)null);
 
-        var handler = new FinishReceivableAdvanceRequestHandler(repositoryMock.Object);
+        FinishReceivableAdvanceRequestHandler handler = new(repositoryMock.Object);
 
         // Act
-        var approveResult = await handler.ExecuteAsync(approveCommand);
-        var rejectResult = await handler.ExecuteAsync(rejectCommand);
+        Common.Notifications.NotificationResult<FinishReceivableAdvanceRequestResult> approveResult = await handler.ExecuteAsync(approveCommand);
+        Common.Notifications.NotificationResult<FinishReceivableAdvanceRequestResult> rejectResult = await handler.ExecuteAsync(rejectCommand);
 
         // Assert
         approveResult.IsValid.Should().BeFalse();
@@ -120,16 +116,16 @@ public class FinishReceivableAdvanceRequestHandlerTests
     public async Task ExecuteAsync_ShouldReturnAlreadyFinished_WhenApprovingAlreadyFinishedRequest()
     {
         // Arrange
-        var repositoryMock = new Mock<IReceivableAdvanceRequestRepository>();
-        var requestId = Guid.NewGuid();
-        var creatorId = Guid.NewGuid();
-        var requestValue = new Money(1000m);
-        var netValue = new Money(950m);
-        var requestDate = DateTime.UtcNow;
-        var status = RequestStatus.Approved;
-        var finishDate = DateTime.UtcNow.AddDays(-1);
+        Mock<IReceivableAdvanceRequestRepository> repositoryMock = new();
+        Guid requestId = Guid.NewGuid();
+        Guid creatorId = Guid.NewGuid();
+        Money requestValue = new(1000m);
+        Money netValue = new(950m);
+        DateTime requestDate = DateTime.UtcNow;
+        RequestStatus status = RequestStatus.Approved;
+        DateTime finishDate = DateTime.UtcNow.AddDays(-1);
 
-        var request = new ReceivableAdvanceRequest(
+        ReceivableAdvanceRequest request = new(
             requestId,
             creatorId,
             requestValue,
@@ -139,15 +135,15 @@ public class FinishReceivableAdvanceRequestHandlerTests
             finishDate
         );
 
-        var command = new ApproveReceivableAdvanceRequestCommand(requestId);
+        ApproveReceivableAdvanceRequestCommand command = new(requestId);
 
         repositoryMock.Setup(r => r.GetByIdAsync(command.RequestId))
             .ReturnsAsync(request);
 
-        var handler = new FinishReceivableAdvanceRequestHandler(repositoryMock.Object);
+        FinishReceivableAdvanceRequestHandler handler = new(repositoryMock.Object);
 
         // Act
-        var result = await handler.ExecuteAsync(command);
+        Common.Notifications.NotificationResult<FinishReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(command);
 
         // Assert
         result.IsValid.Should().BeFalse();
@@ -159,16 +155,16 @@ public class FinishReceivableAdvanceRequestHandlerTests
     public async Task ExecuteAsync_ShouldReturnAlreadyFinished_WhenRejectingAlreadyFinishedRequest()
     {
         // Arrange
-        var repositoryMock = new Mock<IReceivableAdvanceRequestRepository>();
-        var requestId = Guid.NewGuid();
-        var creatorId = Guid.NewGuid();
-        var requestValue = new Money(1000m);
-        var netValue = new Money(950m);
-        var requestDate = DateTime.UtcNow;
-        var status = RequestStatus.Rejected;
-        var finishDate = DateTime.UtcNow.AddDays(-1);
+        Mock<IReceivableAdvanceRequestRepository> repositoryMock = new();
+        Guid requestId = Guid.NewGuid();
+        Guid creatorId = Guid.NewGuid();
+        Money requestValue = new(1000m);
+        Money netValue = new(950m);
+        DateTime requestDate = DateTime.UtcNow;
+        RequestStatus status = RequestStatus.Rejected;
+        DateTime finishDate = DateTime.UtcNow.AddDays(-1);
 
-        var request = new ReceivableAdvanceRequest(
+        ReceivableAdvanceRequest request = new(
             requestId,
             creatorId,
             requestValue,
@@ -178,15 +174,15 @@ public class FinishReceivableAdvanceRequestHandlerTests
             finishDate
         );
 
-        var command = new RejectReceivableAdvanceRequestCommand(requestId);
+        RejectReceivableAdvanceRequestCommand command = new(requestId);
 
         repositoryMock.Setup(r => r.GetByIdAsync(command.RequestId))
             .ReturnsAsync(request);
 
-        var handler = new FinishReceivableAdvanceRequestHandler(repositoryMock.Object);
+        FinishReceivableAdvanceRequestHandler handler = new(repositoryMock.Object);
 
         // Act
-        var result = await handler.ExecuteAsync(command);
+        Common.Notifications.NotificationResult<FinishReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(command);
 
         // Assert
         result.IsValid.Should().BeFalse();

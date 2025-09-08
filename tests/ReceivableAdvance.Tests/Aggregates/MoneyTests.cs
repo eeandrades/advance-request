@@ -1,10 +1,8 @@
-using System;
 using AutoFixture;
 using FluentAssertions;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
-using Xunit;
 
-namespace ReceivableAdvance.Tests.Aggreegates.ReceivableAdvanceRequests;
+namespace ReceivableAdvance.Tests.Aggregates;
 
 public class MoneyTests
 {
@@ -14,10 +12,10 @@ public class MoneyTests
     public void Constructor_ShouldRoundAmountToTwoDecimalPlaces()
     {
         // Arrange
-        var value = 123.4567m;
+        decimal value = 123.4567m;
 
         // Act
-        var money = new Money(value);
+        Money money = new(value);
 
         // Assert
         money.Amount.Should().Be(123.46m);
@@ -39,11 +37,11 @@ public class MoneyTests
     public void SubtractionOperator_ShouldSubtractAmounts()
     {
         // Arrange
-        var a = new Money(100m);
-        var b = new Money(40m);
+        Money a = new(100m);
+        Money b = new(40m);
 
         // Act
-        var result = a - b;
+        Money result = a - b;
 
         // Assert
         result.Amount.Should().Be(60m);
@@ -53,11 +51,11 @@ public class MoneyTests
     public void MultiplicationOperator_ShouldMultiplyAmountByFactor()
     {
         // Arrange
-        var a = new Money(50m);
-        var factor = 2.5m;
+        Money a = new(50m);
+        decimal factor = 2.5m;
 
         // Act
-        var result = a * factor;
+        Money result = a * factor;
 
         // Assert
         result.Amount.Should().Be(125m);
@@ -80,7 +78,7 @@ public class MoneyTests
     public void ImplicitConversionToDecimal_ShouldReturnAmount()
     {
         // Arrange
-        var money = new Money(88.88m);
+        Money money = new(88.88m);
 
         // Act
         decimal value = money;

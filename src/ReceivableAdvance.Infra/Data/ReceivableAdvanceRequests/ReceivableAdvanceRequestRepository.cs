@@ -1,7 +1,6 @@
 ﻿using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
 using ReceivableAdvance.Infra.Data.ReceivableAdvanceRequests.Mapper.Commands;
 using ReceivableAdvance.Infra.Data.ReceivableAdvanceRequests.Mapper.Queries;
-using System.Transactions;
 
 namespace ReceivableAdvance.Infra.Data.ReceivableAdvanceRequests;
 
@@ -9,16 +8,16 @@ public class ReceivableAdvanceRequestRepository(DataContext dataContext) : IRece
 {
     public async Task<ReceivableAdvanceRequest?> GetByIdAsync(Guid id)
     {
-        var resultSet = await dataContext.GetReceivableAdvanceRequestById(id);
+        GetReceivableAdvanceRequestQuery.ResultSet? resultSet = await dataContext.GetReceivableAdvanceRequestById(id);
         return resultSet != null ? CreateEntity(resultSet) : default;
     }
 
     public async Task<ReceivableAdvanceRequest?> GetPendingByCreatorAsync(Guid creatorId)
     {
-        var resultSet = await dataContext.GetPendingReceivableAdvanceRequestByCreatorId(creatorId);
+        GetReceivableAdvanceRequestQuery.ResultSet? resultSet = await dataContext.GetPendingReceivableAdvanceRequestByCreatorId(creatorId);
 
 
-        return resultSet != null? CreateEntity(resultSet): default;
+        return resultSet != null ? CreateEntity(resultSet) : default;
     }
 
     public Task InsertAsync(ReceivableAdvanceRequest request)
@@ -40,7 +39,7 @@ public class ReceivableAdvanceRequestRepository(DataContext dataContext) : IRece
 
     public async Task<IEnumerable<ReceivableAdvanceRequest>> ListByCreatorIdAsync(Guid creatorId)
     {
-        var dbList = await dataContext.ListReceivableAdvanceRequestByCreatorId(creatorId);
+        IEnumerable<GetReceivableAdvanceRequestQuery.ResultSet> dbList = await dataContext.ListReceivableAdvanceRequestByCreatorId(creatorId);
 
         return dbList.Select(CreateEntity);
     }
@@ -53,7 +52,7 @@ public class ReceivableAdvanceRequestRepository(DataContext dataContext) : IRece
             Convert.ToDecimal(resultSet.RequestAmount),
             Convert.ToDecimal(resultSet.NetAmount),
             resultSet.RequestDate,
-            (RequestStatus)resultSet.RequestStatusId, 
+            (RequestStatus)resultSet.RequestStatusId,
             resultSet.FinishDate);
     }
 

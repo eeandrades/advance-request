@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
 using ReceivableAdvance.Application.Queries.ListReceivableAdvanceRequests;
-using ReceivableAdvance.WebApi.Common;
 using ReceivableAdvance.WebApi.Common.Notifications;
 
 namespace ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests.ListReceivableAdvanceRequests;
@@ -30,7 +29,7 @@ public static class ListReceivableAdvanceRequestEndpoint
 
     private static async Task<IResult> ExecuteAsync([FromQuery] Guid creatorId, [FromServices] IListReceivableAdvanceRequestHandler handler)
     {
-        var result = await handler.ExecuteAsync(new(creatorId));
+        ReceivableAdvance.Common.Notifications.NotificationResult<IEnumerable<ListReceivableAdvanceRequestResult>> result = await handler.ExecuteAsync(new(creatorId));
 
         return result.MapMinimalApiResult(value => value != null ? new Envelope(value.Select(r => (Response)r)) : default);
     }

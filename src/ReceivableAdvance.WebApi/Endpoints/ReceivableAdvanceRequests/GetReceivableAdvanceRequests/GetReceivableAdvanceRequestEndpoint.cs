@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
 using ReceivableAdvance.Application.Queries.GetReceivableAdvanceRequests;
-using ReceivableAdvance.WebApi.Common;
 using ReceivableAdvance.WebApi.Common.Notifications;
 
 namespace ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests.GetReceivableAdvanceRequests;
@@ -30,9 +29,9 @@ public static class GetReceivableAdvanceRequestEndpoint
 
     private static async Task<IResult> ExecuteAsync([FromRoute] Guid requestId, [FromServices] IGetReceivableAdvanceRequestHandler handler)
     {
-        var result = await handler.ExecuteAsync(new(requestId));
+        ReceivableAdvance.Common.Notifications.NotificationResult<GetReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(new(requestId));
 
-        return result.MapMinimalApiResult(value => value != null ? value : default);
+        return result.MapMinimalApiResult(value => value ?? default);
     }
 
     public static RouteGroupBuilder MapGetReceivableAdvanceRequestEndpoint(this RouteGroupBuilder group)

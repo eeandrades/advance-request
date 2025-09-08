@@ -1,10 +1,8 @@
-using System;
 using AutoFixture;
 using FluentAssertions;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
-using Xunit;
 
-namespace ReceivableAdvance.Tests.Aggreegates.ReceivableAdvanceRequests;
+namespace ReceivableAdvance.Tests.Aggregates;
 
 public class PercentageTests
 {
@@ -17,7 +15,7 @@ public class PercentageTests
     public void Constructor_ShouldSetValue_WhenInRange(decimal value)
     {
         // Act
-        var percentage = new Percentage(value);
+        Percentage percentage = new(value);
 
         // Assert
         percentage.Value.Should().Be(value);
@@ -42,7 +40,7 @@ public class PercentageTests
         decimal percent = 25;
 
         // Act
-        var percentage = Percentage.FromPercent(percent);
+        Percentage percentage = Percentage.FromPercent(percent);
 
         // Assert
         percentage.Value.Should().Be(0.25m);
@@ -52,7 +50,7 @@ public class PercentageTests
     public void ImplicitConversionToDecimal_ShouldReturnValue()
     {
         // Arrange
-        var percentage = new Percentage(0.75m);
+        Percentage percentage = new(0.75m);
 
         // Act
         decimal value = percentage;

@@ -1,17 +1,19 @@
-﻿using System.Data.Common;
+﻿using Dapper;
 using Microsoft.Data.Sqlite;
-using Dapper;
+using System.Data.Common;
+
+namespace ReceivableAdvance.Tests.Infra.Data;
 
 public static class InMemoryDatabaseFactory
 {
     public static DbConnection CreateAndInitialize()
     {
         // Banco em memória
-        var connection = new SqliteConnection("Data Source=:memory:");
+        SqliteConnection connection = new("Data Source=:memory:");
         connection.Open(); // Importante: precisa abrir para manter vivo!
 
         // Script para criar tabelas e popular status
-        var script = @"
+        string script = @"
         create table request_status (
             request_status_id    int                  not null,
             request_status_name  varchar(15)          not null,

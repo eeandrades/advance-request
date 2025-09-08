@@ -1,6 +1,4 @@
-﻿using System.Reflection.Metadata.Ecma335;
-
-namespace ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
+﻿namespace ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
 
 public sealed record Percentage
 {
@@ -15,5 +13,5 @@ public sealed record Percentage
 
     public static implicit operator decimal(Percentage percentage) => percentage.Value;
 
-    public static implicit operator Percentage(decimal value) => new Percentage(value);
+    public static implicit operator Percentage(decimal value) => new(value);
 }

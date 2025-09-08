@@ -5,7 +5,7 @@ using ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests;
 using System.Text.Json.Serialization;
 
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.SetupReceivableAdvance();
 
@@ -37,11 +37,7 @@ builder.Services.AddSwaggerGen(options =>
 
     options.CustomSchemaIds(type =>
     {
-        if (type.IsNested && type.DeclaringType is not null)
-        {
-            return $"{type.DeclaringType.Name.Replace("Endpoint", ".")}{type.Name}";
-        }
-        return type.Name;
+        return type.IsNested && type.DeclaringType is not null ? $"{type.DeclaringType.Name.Replace("Endpoint", ".")}{type.Name}" : type.Name;
     });
 });
 
@@ -50,9 +46,9 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
-var versions = app.NewApiVersionSet()
+Asp.Versioning.Builder.ApiVersionSet versions = app.NewApiVersionSet()
     .HasApiVersion(new ApiVersion(1, 0))
     .Build();
 

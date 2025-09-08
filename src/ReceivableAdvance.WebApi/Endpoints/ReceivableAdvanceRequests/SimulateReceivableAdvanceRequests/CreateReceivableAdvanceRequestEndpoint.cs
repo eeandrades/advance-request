@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ReceivableAdvance.Application.Commands.CreateReceivableAdvanceRequests;
 using ReceivableAdvance.Application.Commands.SimulateReceivableAdvanceRequests;
 using ReceivableAdvance.WebApi.Common.Notifications;
 
@@ -19,7 +18,7 @@ public static class SimulateReceivableAdvanceRequestEndpoint
 
     private static async Task<IResult> ExecuteAsync([FromBody] Request request, [FromServices] ISimulateReceivableAdvanceRequestHandler handler)
     {
-        var result = await handler.ExecuteAsync(request);
+        ReceivableAdvance.Common.Notifications.NotificationResult<SimulateReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(request);
         return result.MapMinimalApiResult(value => value != null ? (Response)value : default);
     }
 

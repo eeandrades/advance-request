@@ -18,7 +18,7 @@ public static class CreateReceivableAdvanceRequestEndpoint
 
     private static async Task<IResult> ExecuteAsync([FromBody] Request request, [FromServices] ICreateReceivableAdvanceRequestHandler handler)
     {
-        var result = await handler.ExecuteAsync(request);
+        ReceivableAdvance.Common.Notifications.NotificationResult<CreateReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(request);
         return result.MapMinimalApiResult(value => value != null ? (Response)value : default);
     }
 

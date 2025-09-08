@@ -14,8 +14,8 @@ public sealed class ReceivableAdvanceRequest(Guid id, Guid creatorId, Money requ
 
     public static async Task<ReceivableAdvanceRequest> CreatePending(Guid creatorId, Money requestValue, IReceivableAdvanceFeePolicy feePolicy)
     {
-        var fee = await feePolicy.GetFeeFor(new ReceivableAdvanceFeePolicyArgs(creatorId, requestValue, DateTime.UtcNow));
-        var netValue = requestValue * (1 - fee);
+        Percentage fee = await feePolicy.GetFeeFor(new ReceivableAdvanceFeePolicyArgs(creatorId, requestValue, DateTime.UtcNow));
+        Money netValue = requestValue * (1 - fee);
 
         return new ReceivableAdvanceRequest(Guid.NewGuid(), creatorId, requestValue, netValue, DateTime.UtcNow, RequestStatus.Pending, default);
     }

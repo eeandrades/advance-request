@@ -7,27 +7,23 @@ public sealed class SimulateReceivableAdvanceRequestHandler(
     IReceivableAdvanceFeePolicy feePolicy) : ISimulateReceivableAdvanceRequestHandler
 {
 
-    private Notification Validate(SimulateReceivableAdvanceRequestCommand command)
+    private static Notification Validate(SimulateReceivableAdvanceRequestCommand command)
     {
-        if (command.RequestAmount <= 0)
-        {
-            return new InvalidRequestAmount(command.RequestAmount);
-        }
-        return Notification.Success;
+        return command.RequestAmount <= 0 ? new InvalidRequestAmount(command.RequestAmount) : Notification.Success;
     }
 
     public async Task<NotificationResult<SimulateReceivableAdvanceRequestResult>> ExecuteAsync(SimulateReceivableAdvanceRequestCommand command)
     {
-        var validation = Validate(command);
+        Notification validation = Validate(command);
         if (validation.IsInvalid)
             return NotificationResult<SimulateReceivableAdvanceRequestResult>.Create(validation);
 
-        var request = await ReceivableAdvanceRequest.CreatePending(
+        ReceivableAdvanceRequest request = await ReceivableAdvanceRequest.CreatePending(
             command.CreatorId,
             command.RequestAmount,
             feePolicy);
 
-        var result = new SimulateReceivableAdvanceRequestResult(
+        SimulateReceivableAdvanceRequestResult result = new(
             request.RequestDate,
             request.NetValue);
 

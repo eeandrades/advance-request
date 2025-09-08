@@ -13,30 +13,25 @@ public sealed class CreateReceivableAdvanceRequestHandler(
             return new InvalidRequestAmount(command.RequestAmount);
         }
 
-        var pendingRequest = await repository.GetPendingByCreatorAsync(command.CreatorId);
-        if (pendingRequest is not null)
-        {
-            return new ReceivableAdvanceRequestPendingAlreadyExists();
-        }
-
-        return Notification.Success;
+        ReceivableAdvanceRequest? pendingRequest = await repository.GetPendingByCreatorAsync(command.CreatorId);
+        return pendingRequest is not null ? new ReceivableAdvanceRequestPendingAlreadyExists() : Notification.Success;
     }
 
 
     public async Task<NotificationResult<CreateReceivableAdvanceRequestResult>> ExecuteAsync(CreateReceivableAdvanceRequestCommand command)
     {
-        var validation = await ValidateAsync(command);
+        Notification validation = await ValidateAsync(command);
         if (validation.IsInvalid)
             return NotificationResult<CreateReceivableAdvanceRequestResult>.Create(validation);
 
-        var request = await ReceivableAdvanceRequest.CreatePending(
+        ReceivableAdvanceRequest request = await ReceivableAdvanceRequest.CreatePending(
             command.CreatorId,
             command.RequestAmount,
             feePolicy);
 
         await repository.InsertAsync(request);
 
-        var result = new CreateReceivableAdvanceRequestResult(
+        CreateReceivableAdvanceRequestResult result = new(
             request.Id,
             request.RequestDate,
             request.NetValue);

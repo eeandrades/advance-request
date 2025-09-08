@@ -1,5 +1,4 @@
-﻿using System.Data;
-using System.Data.Common;
+﻿using System.Data.Common;
 
 namespace ReceivableAdvance.Infra.Data;
 
@@ -26,7 +25,7 @@ public class DataContext
     public DbConnection Connection => _lazyConnection.Value;
     private DbConnection CreateConnection()
     {
-        var result = _factory.CreateConnection() ?? throw new InvalidOperationException("Failed to create a connection.");
+        DbConnection result = _factory.CreateConnection() ?? throw new InvalidOperationException("Failed to create a connection.");
 
         result.ConnectionString = _connectionStringBuilder.ConnectionString;
 

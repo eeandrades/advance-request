@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ReceivableAdvance.Aggreegates.ReceivableAdvanceRequests;
-using ReceivableAdvance.Application.Commands.CreateReceivableAdvanceRequests;
 using ReceivableAdvance.Application.Commands.FinishReceivableAdvanceRequests;
 using ReceivableAdvance.WebApi.Common.Notifications;
 
@@ -9,18 +8,18 @@ namespace ReceivableAdvance.WebApi.Endpoints.ReceivableAdvanceRequests.FinishRec
 public static class FinishReceivableAdvanceRequestEndpoint
 {
 
-    public record Response(RequestStatus NewStatus , DateTime FinishDate)
+    public record Response(RequestStatus NewStatus, DateTime FinishDate)
     {
         public static implicit operator Response(FinishReceivableAdvanceRequestResult result) => new(result.NewStatus, result.FinishDate);
     }
 
     private static async Task<IResult> ExecuteAsync(IFinishReceivableAdvanceRequestHandler handler, FinishReceivableAdvanceRequestCommand command)
     {
-        var result = await handler.ExecuteAsync(command);
+        ReceivableAdvance.Common.Notifications.NotificationResult<FinishReceivableAdvanceRequestResult> result = await handler.ExecuteAsync(command);
         return result.MapMinimalApiResult(value => value != null ? (Response)value : default);
     }
 
-    private static  Task<IResult> Aprove([FromRoute] Guid requestId, [FromServices] IFinishReceivableAdvanceRequestHandler handler) 
+    private static Task<IResult> Aprove([FromRoute] Guid requestId, [FromServices] IFinishReceivableAdvanceRequestHandler handler)
         => ExecuteAsync(handler, new ApproveReceivableAdvanceRequestCommand(requestId));
 
     private static Task<IResult> Reject([FromRoute] Guid requestId, [FromServices] IFinishReceivableAdvanceRequestHandler handler)

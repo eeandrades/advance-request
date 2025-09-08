@@ -36,14 +36,14 @@ public static class GetReceivableAdvanceRequestQuery
 
     private static Task<ResultSet?> GetReceivableAdvanceRequestByFilter(this DataContext dtc, string filter, object paramters)
     {
-        var query = string.Format(Query, filter);
+        string query = string.Format(Query, filter);
 
         return dtc.Connection.QueryFirstOrDefaultAsync<ResultSet>(query, paramters);
     }
 
     public static Task<IEnumerable<ResultSet>> ListReceivableAdvanceRequestByCreatorId(this DataContext dtc, Guid creatorId)
     {
-        var query = string.Format(Query, ListReceivableAdvanceRequestByCreatorIdFilter);
+        string query = string.Format(Query, ListReceivableAdvanceRequestByCreatorIdFilter);
 
         var param = new
         {
